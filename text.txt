@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون سبک ارتباطی</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font (for a modern look, but overridden by system for Farsi) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Farsi font stack for better readability */
+        body {
+            font-family: "Vazirmatn", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f7f3f8; /* Very light pink/purple background */
+        }
+        .quiz-card {
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        .option-button {
+            transition: all 0.2s;
+        }
+        .option-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+        }
+        .option-button.selected {
+            border-color: #8b5cf6; /* Violet-500 */
+            background-color: #ede9fe; /* Violet-100 */
+            color: #6d28d9; /* Violet-700 */
+            font-weight: 600;
+        }
+        .instagram-link:hover {
+            color: #c24479; /* Custom hover color for Instagram */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center min-h-screen">
+
+    <div id="app" class="w-full max-w-lg quiz-card p-6 md:p-10 rounded-3xl">
+
+        <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 mb-4 text-center">
+            تست سیاست‌های رابطه
+        </h1>
+        <p class="text-gray-600 mb-8 text-center">
+            ۱۰ سوال ساده برای سنجش سبک ارتباطی شما.
+        </p>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container">
+            <!-- Content will be rendered here by JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        // --- Data Structure (Questions) ---
+        const quizData = [
+            {
+                q: "وقتی با شریک زندگی‌تان بحث می‌کنید، اولین کاری که می‌کنید چیست؟",
+                options: [
+                    { text: "سکوت می‌کنم تا فضا آرام شود.", score: 1 },
+                    { text: "سعی می‌کنم دلیل اصلی بحث را پیدا کنم و حرف بزنم.", score: 3 },
+                    { text: "به شدت از موضع خودم دفاع می‌کنم.", score: 2 }
+                ]
+            },
+            {
+                q: "در مورد تصمیمات مالی مهم، چگونه عمل می‌کنید؟",
+                options: [
+                    { text: "تصمیم‌گیری را کاملاً به او واگذار می‌کنم.", score: 1 },
+                    { text: "نظرم را می‌گویم ولی تصمیم نهایی با اوست.", score: 2 },
+                    { text: "با هم بحث و بررسی می‌کنیم تا به توافق برسیم.", score: 3 }
+                ]
+            },
+            {
+                q: "چگونه حمایت خود را از اهداف شغلی/تحصیلی شریکتان نشان می‌دهید؟",
+                options: [
+                    { text: "فقط وقتی درخواست کمک کند، کمک می‌کنم.", score: 1 },
+                    { text: "تشویق شفاهی می‌کنم و فضای خانه را آرام نگه می‌دارم.", score: 3 },
+                    { text: "گاهی اوقات از اهمیت کارهایش سؤال می‌کنم.", score: 2 }
+                ]
+            },
+            {
+                q: "وقتی احساس می‌کنید به توجه بیشتری نیاز دارید، چه می‌کنید؟",
+                options: [
+                    { text: "منتظر می‌مانم تا خودش متوجه شود.", score: 1 },
+                    { text: "با کنایه یا ناراحتی غیرمستقیم آن را نشان می‌دهم.", score: 2 },
+                    { text: "احساسم را به صورت مستقیم و آرام بیان می‌کنم.", score: 3 }
+                ]
+            },
+            {
+                q: "برای حفظ استقلال فردی در رابطه چه اهمیتی قائلید؟",
+                options: [
+                    { text: "اهمیت زیادی ندارد؛ دوست دارم همیشه با هم باشیم.", score: 1 },
+                    { text: "تعادل بین زمان مشترک و زمان شخصی برایم مهم است.", score: 3 },
+                    { text: "ترجیح می‌دهم بیشتر وقتم را با دوستانم بگذرانم.", score: 2 }
+                ]
+            },
+            {
+                q: "در زمان ناراحتی شریک زندگی‌تان، واکنش شما چیست؟",
+                options: [
+                    { text: "راهکار عملی برای حل مشکل ارائه می‌دهم.", score: 2 },
+                    { text: "گوش می‌دهم و فقط حضور آرامش‌بخش دارم.", score: 3 },
+                    { text: "سعی می‌کنم سریعاً موضوع را عوض کنم تا ناراحت نباشد.", score: 1 }
+                ]
+            },
+            {
+                q: "آیا از شریک زندگی‌تان انتظار دارید که تمام نیازهای عاطفی شما را برآورده کند؟",
+                options: [
+                    { text: "بله، این وظیفه اصلی اوست.", score: 1 },
+                    { text: "نه، من هم منابع عاطفی دیگری (مثل دوستان) دارم.", score: 3 },
+                    { text: "بیشتر اوقات بله، اما اگر نتواند، خودم حلش می‌کنم.", score: 2 }
+                ]
+            },
+            {
+                q: "چگونه برای کارهایی که شریکتان برای شما انجام می‌دهد، قدردانی می‌کنید؟",
+                options: [
+                    { text: "فقط کارهای بزرگ را می‌بینم و تشکر می‌کنم.", score: 2 },
+                    { text: "قدردانی کلامی و عملی روزانه دارم.", score: 3 },
+                    { text: "او خودش می‌داند که دوستش دارم، نیاز به بیان نیست.", score: 1 }
+                ]
+            },
+            {
+                q: "وقتی با یک تعارض کوچک مواجه می‌شوید، ترجیح می‌دهید...",
+                options: [
+                    { text: "آن را نادیده بگیرید تا فراموش شود.", score: 1 },
+                    { text: "فوراً و با صدای بلند در موردش صحبت کنید.", score: 2 },
+                    { text: "در زمان مناسب و با لحنی آرام آن را مطرح کنید.", score: 3 }
+                ]
+            },
+            {
+                q: "موفقیت‌های فردی شریکتان برای شما چه حسی دارد؟",
+                options: [
+                    { text: "خوشحال می‌شوم، اما اگر موفقیت من بزرگ‌تر باشد بهتر است.", score: 2 },
+                    { text: "از ته دل خوشحال می‌شوم و جشن می‌گیرم.", score: 3 },
+                    { text: "کمی احساس خطر یا حسادت می‌کنم.", score: 1 }
+                ]
+            }
+        ];
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let totalScore = 0;
+        const totalQuestions = quizData.length;
+        const quizContainer = document.getElementById('quiz-container');
+        const instagramHandle = "@Nuzhela";
+
+        // --- Core Functions ---
+
+        /**
+         * Renders the current question and options.
+         */
+        function renderQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                showResult();
+                return;
+            }
+
+            const questionData = quizData[currentQuestionIndex];
+            const qNumber = currentQuestionIndex + 1;
+            
+            // Build the question HTML
+            let optionsHtml = questionData.options.map((option, index) => `
+                <button
+                    class="option-button w-full text-right p-4 my-2 text-gray-700 border-2 border-violet-200 rounded-xl bg-white hover:bg-violet-50 focus:outline-none focus:ring-4 focus:ring-violet-300"
+                    onclick="handleAnswer(${option.score})"
+                    role="radio"
+                    aria-checked="false"
+                >
+                    ${option.text}
+                </button>
+            `).join('');
+
+            quizContainer.innerHTML = `
+                <div class="mb-6">
+                    <p class="text-sm font-medium text-violet-500 mb-2">
+                        سوال ${qNumber} از ${totalQuestions}
+                    </p>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-violet-600 h-2.5 rounded-full" style="width: ${((qNumber - 1) / totalQuestions) * 100}%"></div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                    ${questionData.q}
+                </h3>
+                <div class="space-y-3">
+                    ${optionsHtml}
+                </div>
+            `;
+        }
+
+        /**
+         * Handles user answering a question.
+         * @param {number} score - The score associated with the selected option.
+         */
+        function handleAnswer(score) {
+            totalScore += score;
+            currentQuestionIndex++;
+
+            // Simple visual feedback (optional, but good for UX)
+            const buttons = quizContainer.querySelectorAll('.option-button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText.includes(quizData[currentQuestionIndex - 1].options.find(o => o.score === score).text)) {
+                    btn.classList.add('selected');
+                }
+            });
+
+            setTimeout(() => {
+                renderQuestion();
+            }, 300); // Small delay for visual effect
+        }
+
+        /**
+         * Calculates and displays the final result analysis and the promotion.
+         */
+        function showResult() {
+            const maxScore = totalQuestions * 3;
+            let resultTitle = "";
+            let resultAnalysis = "";
+            let resultColor = "";
+
+            if (totalScore >= 25) { // High Score (25-30)
+                resultTitle = "سبک ارتباطی قدرتمند و بالغ!";
+                resultAnalysis = "شما یک شریک زندگی فوق‌العاده هستید که در ارتباطات بسیار موفق عمل می‌کنید. شما تعادل، احترام متقابل و استقلال فردی را در رابطه حفظ می‌کنید و آماده‌اید تا مسئولیت رابطه را به طور مشترک به عهده بگیرید. مهارت‌های بالای شما در ابراز مستقیم احساسات و همدلی، ستون‌های رابطه سالم شما هستند.";
+                resultColor = "text-green-600 bg-green-100";
+            } else if (totalScore >= 18) { // Medium Score (18-24)
+                resultTitle = "متوسط و رو به رشد. جای کار دارد!";
+                resultAnalysis = "شما در بسیاری از جنبه‌های رابطه مهارت دارید، اما ممکن است در برخی موارد (مثل ابراز مستقیم نیازها یا رسیدگی به تعارضات کوچک) نیاز به تمرکز بیشتری داشته باشید. شما یک پایه محکم دارید، اما با کمی آگاهی بیشتر می‌توانید رابطه‌تان را به سطح بالاتری از همکاری و صمیمیت برسانید.";
+                resultColor = "text-yellow-600 bg-yellow-100";
+            } else { // Low Score (10-17)
+                resultTitle = "نیاز به توجه جدی به مهارت‌های ارتباطی!";
+                resultAnalysis = "نتایج نشان می‌دهد که سبک ارتباطی شما ممکن است بر پایه‌ی اجتناب از تعارض، تکیه بیش از حد به شریک یا عدم ابراز شفاف نیازها باشد. برای داشتن یک رابطه پایدارتر و رضایت‌بخش‌تر، پیشنهاد می‌شود که روی شفافیت، همدلی و پذیرش مسئولیت مشترک در تصمیم‌گیری‌ها بیشتر کار کنید.";
+                resultColor = "text-red-600 bg-red-100";
+            }
+            
+            // Generate the final HTML output
+            quizContainer.innerHTML = `
+                <div class="text-center">
+                    <!-- Score and Title -->
+                    <div class="p-4 rounded-xl mb-6 ${resultColor} inline-block font-bold">
+                        امتیاز شما: ${totalScore} از ${maxScore}
+                    </div>
+                    <h3 class="text-3xl font-bold text-gray-800 mb-4">${resultTitle}</h3>
+                    <p class="text-gray-600 leading-relaxed mb-8">${resultAnalysis}</p>
+                    
+                    <!-- Course Promotion Section -->
+                    <div class="mt-10 pt-6 border-t-2 border-dashed border-violet-200">
+                        <h4 class="text-xl font-extrabold text-pink-600 mb-3">
+                            آموزش جامع سیاست‌های رابطه
+                        </h4>
+                        <p class="text-gray-700 mb-4">
+                            برای یادگیری کامل و عملی تمام 'سیاست‌های زنانه در رابطه' از صفر تا صد، یک دوره ۱۰ روزه آماده کرده‌ام که سبک ارتباطی شما را کاملاً متحول می‌کند. این دوره هم برای <span class="font-bold text-violet-700">مجردهای</span> عزیز و هم به صورت <span class="font-bold text-red-500">ویژه برای متأهلین</span> طراحی شده است.
+                        </p>
+                        
+                        <div class="p-4 bg-violet-50 rounded-xl mb-6 shadow-inner">
+                            <p class="text-lg font-medium text-gray-800">
+                                👈 جهت ثبت نام و دریافت اطلاعات بیشتر:
+                            </p>
+                            <p class="text-2xl font-black mt-2 text-pink-700 transition duration-300">
+                                دایرکت اینستاگرام کلمه <span class="text-violet-900">"ثبت نام"</span> را بفرستید.
+                            </p>
+                        </div>
+
+                        <!-- Instagram Handle -->
+                        <p class="text-sm text-gray-500 mt-4">
+                            آیدی پیج من:
+                            <a href="https://instagram.com/${instagramHandle.substring(1)}" target="_blank" class="font-mono font-bold text-violet-600 hover:text-pink-600 transition-colors instagram-link">
+                                ${instagramHandle}
+                            </a>
+                        </p>
+                    </div>
+
+                    <!-- Restart Button -->
+                    <button
+                        class="mt-8 bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 px-6 rounded-xl transition duration-150 shadow-md hover:shadow-lg"
+                        onclick="startQuiz()"
+                    >
+                        شروع دوباره آزمون
+                    </button>
+                </div>
+            `;
+        }
+
+        /**
+         * Resets state and starts the quiz.
+         */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            renderQuestion();
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+
+</body>
+</html>
+
